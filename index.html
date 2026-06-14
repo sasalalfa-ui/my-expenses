@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Expenses - Monthly Expense Manager</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&family=Tajawal:wght@300;400;500;700;900&display=swap');
+
+:root {
+  --primary: #FFC107;
+  --primary-dark: #FFA000;
+  --accent: #FF9800;
+  --dark: #212529;
+  --gray: #6C757D;
+  --light: #F5F5F5;
+  --card: #FFFFFF;
+  --border: #E0E0E0;
+  --blue: #1976D2;
+  --green: #28A745;
+  --red: #DC3545;
+  --teal: #009688;
+  --purple: #7B1FA2;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--light);
+  color: var(--dark);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+body.rtl {
+  font-family: 'Tajawal', 'Inter', sans-serif;
+}
+
+/* ─── Navigation ─── */
+nav {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  background: rgba(33, 37, 41, 0.95);
+  backdrop-filter: blur(12px);
+  z-index: 1000;
+  padding: 0 40px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 3px solid var(--primary);
+  transition: background 0.3s;
+}
+
+nav .logo {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--primary);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+nav .logo span { color: #fff; font-weight: 300; }
+
+nav .nav-links {
+  display: flex;
+  list-style: none;
+  gap: 5px;
+  align-items: center;
+}
+
+nav .nav-links a {
+  color: #fff;
+  text-decoration: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 14px;
+  transition: all 0.3s;
+}
+
+nav .nav-links a:hover,
+nav .nav-links a.active {
+  background: var(--primary);
+  color: var(--dark);
+}
+
+.lang-toggle {
+  background: none;
+  border: 2px solid var(--primary);
+  color: var(--primary);
+  padding: 6px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.3s;
+  margin-right: 8px;
+}
+
+.lang-toggle:hover {
+  background: var(--primary);
+  color: var(--dark);
+}
+
+.menu-toggle {
+  display: none;
+  flex-direction: column;
+  cursor: pointer;
+  gap: 5px;
+}
+
+.menu-toggle span {
+  width: 28px;
+  height: 3px;
+  background: #fff;
+  border-radius: 3px;
+  transition: 0.3s;
+}
+
+/* ─── Hero ─── */
+.hero {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 100px 40px 60px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 193, 7, 0.08) 0%, transparent 60%);
+  animation: heroGlow 8s ease-in-out infinite alternate;
+}
+
+@keyframes heroGlow {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(5%, 5%); }
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  max-width: 800px;
+}
+
+.hero-badge {
+  display: inline-block;
+  background: rgba(255, 193, 7, 0.2);
+  color: var(--primary);
+  padding: 8px 24px;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 24px;
+  border: 1px solid rgba(255, 193, 7, 0.3);
+  animation: fadeInUp 0.8s ease;
+}
+
+.hero h1 {
+  font-size: 64px;
+  font-weight: 900;
+  color: #fff;
+  margin-bottom: 16px;
+  animation: fadeInUp 0.8s ease 0.1s both;
+}
+
+.hero h1 span { color: var(--primary); }
+
+.hero p {
+  font-size: 20px;
+  color: rgba(255,255,255,0.75);
+  margin-bottom: 40px;
+  line-height: 1.8;
+  animation: fadeInUp 0.8s ease 0.2s both;
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  animation: fadeInUp 0.8s ease 0.3s both;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 36px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.3s;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: var(--dark);
+  box-shadow: 0 8px 30px rgba(255, 193, 7, 0.4);
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(255, 193, 7, 0.5);
+}
+
+.btn-outline {
+  background: transparent;
+  color: #fff;
+  border: 2px solid rgba(255,255,255,0.3);
+}
+
+.btn-outline:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-3px);
+}
+
+.hero-stats {
+  display: flex;
+  gap: 50px;
+  justify-content: center;
+  margin-top: 50px;
+  animation: fadeInUp 0.8s ease 0.4s both;
+}
+
+.hero-stat { text-align: center; }
+
+.hero-stat .num {
+  font-size: 36px;
+  font-weight: 900;
+  color: var(--primary);
+  display: block;
+}
+
+.hero-stat .label {
+  font-size: 14px;
+  color: rgba(255,255,255,0.6);
+  font-weight: 400;
+}
+
+/* ─── Sections ─── */
+.section {
+  padding: 100px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.section-header h2 {
+  font-size: 42px;
+  font-weight: 900;
+  color: var(--dark);
+  margin-bottom: 12px;
+}
+
+.section-header h2 span { color: var(--accent); }
+
+.section-header p {
+  font-size: 18px;
+  color: var(--gray);
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.section-tag {
+  display: inline-block;
+  background: rgba(255, 152, 0, 0.1);
+  color: var(--accent);
+  padding: 6px 20px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+/* ─── Features Grid ─── */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.feature-card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 32px;
+  border: 1px solid var(--border);
+  transition: all 0.4s;
+  position: relative;
+  overflow: hidden;
+}
+
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(180deg, var(--primary), var(--accent));
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.4s;
+}
+
+.feature-card:hover::before { transform: scaleY(1); }
+
+.feature-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+  border-color: var(--primary);
+}
+
+.feature-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  margin-bottom: 20px;
+}
+
+.feature-card h3 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.feature-card p {
+  font-size: 15px;
+  color: var(--gray);
+  line-height: 1.7;
+}
+
+/* ─── Screenshots ─── */
+.screenshots-section { background: var(--dark); }
+
+.screenshots-section .section-header h2 { color: #fff; }
+.screenshots-section .section-header p { color: rgba(255,255,255,0.6); }
+
+.screenshots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 40px 100px;
+}
+
+.screenshot-card {
+  background: rgba(255,255,255,0.05);
+  border-radius: 16px;
+  padding: 32px;
+  border: 1px solid rgba(255,255,255,0.1);
+  transition: all 0.4s;
+  text-align: center;
+}
+
+.screenshot-card:hover {
+  background: rgba(255,255,255,0.1);
+  transform: translateY(-5px);
+}
+
+.screenshot-preview {
+  width: 100%;
+  height: 220px;
+  background: linear-gradient(135deg, rgba(255,193,7,0.1), rgba(255,152,0,0.05));
+  border-radius: 12px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.screenshot-card h4 {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.screenshot-card p {
+  color: rgba(255,255,255,0.6);
+  font-size: 14px;
+}
+
+/* ─── Download ─── */
+.download {
+  text-align: center;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  border-radius: 24px;
+  padding: 80px 60px;
+  margin: 0 40px;
+}
+
+.download h2 {
+  font-size: 42px;
+  font-weight: 900;
+  color: var(--dark);
+  margin-bottom: 16px;
+}
+
+.download p {
+  font-size: 18px;
+  color: rgba(0,0,0,0.7);
+  margin-bottom: 36px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.download .btn {
+  background: var(--dark);
+  color: #fff;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+}
+
+.download .btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+}
+
+.download-info {
+  display: flex;
+  gap: 40px;
+  justify-content: center;
+  margin-top: 40px;
+  flex-wrap: wrap;
+}
+
+.download-info-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(0,0,0,0.7);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ─── Details ─── */
+.features-detail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 40px;
+}
+
+.detail-item {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.detail-icon {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 12px;
+  background: rgba(255, 152, 0, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.detail-text h4 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.detail-text p {
+  font-size: 14px;
+  color: var(--gray);
+  line-height: 1.7;
+}
+
+/* ─── Footer ─── */
+footer {
+  background: var(--dark);
+  color: rgba(255,255,255,0.7);
+  padding: 40px;
+  text-align: center;
+  margin-top: 100px;
+}
+
+footer .phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--primary);
+  font-size: 22px;
+  font-weight: 700;
+  text-decoration: none;
+  margin: 16px 0;
+  direction: ltr;
+}
+
+footer .copyright {
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+/* ─── Specs ─── */
+.specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.spec-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+}
+
+.spec-item .spec-value {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--accent);
+  display: block;
+}
+
+.spec-item .spec-label {
+  font-size: 13px;
+  color: var(--gray);
+}
+
+/* ─── Currencies Bar ─── */
+.currencies-bar {
+  background: var(--card);
+  padding: 20px 40px;
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+}
+
+.currencies-bar span {
+  font-size: 13px;
+  color: var(--gray);
+  font-weight: 500;
+  padding: 4px 12px;
+  background: var(--light);
+  border-radius: 6px;
+}
+
+/* ─── Animations ─── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.8s ease;
+}
+
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 768px) {
+  nav { padding: 0 20px; }
+  .menu-toggle { display: flex; }
+  nav .nav-links {
+    position: absolute;
+    top: 70px;
+    left: 0;
+    width: 100%;
+    background: rgba(33, 37, 41, 0.98);
+    flex-direction: column;
+    padding: 20px;
+    gap: 5px;
+    display: none;
+  }
+  nav .nav-links.open { display: flex; }
+  .lang-toggle { margin-right: 10px; }
+  .hero h1 { font-size: 36px; }
+  .hero p { font-size: 16px; }
+  .hero-stats { flex-direction: column; gap: 20px; }
+  .section { padding: 60px 20px; }
+  .section-header h2 { font-size: 30px; }
+  .download { padding: 40px 24px; margin: 0 20px; }
+  .download h2 { font-size: 28px; }
+  .features-detail { grid-template-columns: 1fr; }
+  .screenshots-grid { padding: 0 20px 60px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─── Navigation ─── -->
+<nav>
+  <a href="#" class="logo">My Expenses <span>| مصاريفي</span></a>
+  <div class="menu-toggle" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#features" class="active" data-key="nav_features">Features</a></li>
+    <li><a href="#screenshots" data-key="nav_screenshots">Screenshots</a></li>
+    <li><a href="#details" data-key="nav_details">Details</a></li>
+    <li><a href="#download" data-key="nav_download">Download</a></li>
+    <li><a href="#contact" data-key="nav_contact">Contact</a></li>
+    <li><button class="lang-toggle" onclick="toggleLang()">🇸🇦 العربية</button></li>
+  </ul>
+</nav>
+
+<!-- ─── Hero ─── -->
+<section class="hero" id="home">
+  <div class="hero-content">
+    <div class="hero-badge" data-key="hero_badge">Version 2.0</div>
+    <h1><span data-key="hero_title1">My Expenses</span><br><span data-key="hero_title2">مصاريفي</span></h1>
+    <p data-key="hero_desc">A smart, modern desktop expense manager to track your spending,<br>manage budgets, archive monthly records, and export professional PDF reports.<br>Fully bilingual — Arabic &amp; English.</p>
+    <div class="hero-buttons">
+      <a href="#download" class="btn btn-primary" data-key="hero_download">⬇️  Download Now</a>
+      <a href="#features" class="btn btn-outline" data-key="hero_explore">🔍  Explore Features</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="num">13</span>
+        <span class="label" data-key="hero_stat1">Expense Categories</span>
+      </div>
+      <div class="hero-stat">
+        <span class="num">11</span>
+        <span class="label" data-key="hero_stat2">Supported Currencies</span>
+      </div>
+      <div class="hero-stat">
+        <span class="num">2</span>
+        <span class="label" data-key="hero_stat3">Interface Languages</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Currencies Bar ─── -->
+<div class="currencies-bar">
+  <span>AED</span> <span>SAR</span> <span>SYP</span> <span>EGP</span>
+  <span>KWD</span> <span>OMR</span> <span>QAR</span> <span>BHD</span>
+  <span>USD</span> <span>EUR</span> <span>GBP</span>
+</div>
+
+<!-- ─── Features ─── -->
+<section class="section" id="features">
+  <div class="section-header fade-in">
+    <div class="section-tag" data-key="features_tag">Features</div>
+    <h2 data-key="features_title">Everything You Need <span>to Manage Expenses</span></h2>
+    <p data-key="features_desc">Simple interface, powerful tools, and professional reports — all in one app.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card fade-in">
+      <div class="feature-icon" style="background: rgba(255, 193, 7, 0.15); color: var(--primary);">📊</div>
+      <h3 data-key="f1_title">Dashboard</h3>
+      <p data-key="f1_desc">Complete overview: total expenses, today's spending, monthly budget, remaining amount — all on one screen.</p>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon" style="background: rgba(25, 118, 210, 0.15); color: var(--blue);">➕</div>
+      <h3 data-key="f2_title">Add Expense</h3>
+      <p data-key="f2_desc">Quickly add expenses with 13 preset categories. Enter amount, date, description, or create custom categories.</p>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon" style="background: rgba(0, 150, 136, 0.15); color: var(--teal);">💰</div>
+      <h3 data-key="f3_title">Monthly Budget</h3>
+      <p data-key="f3_desc">Set a total budget and per-category limits. The app shows you in real-time whether you're within budget.</p>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon" style="background: rgba(255, 152, 0, 0.15); color: var(--accent);">📋</div>
+      <h3 data-key="f4_title">Monthly Records</h3>
+      <p data-key="f4_desc">Archive each month with full snapshots. View history, restore a month back, or delete old records.</p>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon" style="background: rgba(220, 53, 69, 0.15); color: var(--red);">📥</div>
+      <h3 data-key="f5_title">PDF Export</h3>
+      <p data-key="f5_desc">Export professional PDF reports with budget summaries, category distribution, and all recorded expenses.</p>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon" style="background: rgba(126, 87, 194, 0.15); color: var(--purple);">🌐</div>
+      <h3 data-key="f6_title">Bilingual</h3>
+      <p data-key="f6_desc">Fully supports Arabic and English. Switch between languages with one click — the entire UI changes instantly.</p>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon" style="background: rgba(40, 167, 69, 0.15); color: var(--green);">🔒</div>
+      <h3 data-key="f7_title">Secure & Private</h3>
+      <p data-key="f7_desc">All data stored locally on your machine — no internet, no cloud, no sharing. Passwords hashed with PBKDF2.</p>
+    </div>
+    <div class="feature-card fade-in">
+      <div class="feature-icon" style="background: rgba(255, 193, 7, 0.15); color: var(--primary);">💾</div>
+      <h3 data-key="f8_title">Backup & Restore</h3>
+      <p data-key="f8_desc">Keep backups of your data and restore anytime. Lightweight and portable — runs from a USB drive.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Screenshots ─── -->
+<section id="screenshots" class="screenshots-section" style="padding-top: 100px;">
+  <div class="section-header fade-in">
+    <div class="section-tag" data-key="ss_tag">App Screens</div>
+    <h2 data-key="ss_title">Modern <span>&amp; Clean Design</span></h2>
+    <p data-key="ss_desc">A clean user interface with comfortable colors and responsive layout</p>
+  </div>
+  <div class="screenshots-grid">
+    <div class="screenshot-card fade-in">
+      <div class="screenshot-preview">🏠</div>
+      <h4 data-key="ss1_title">Dashboard</h4>
+      <p data-key="ss1_desc">Colorful stat cards, recent expenses list, and Save This Month button</p>
+    </div>
+    <div class="screenshot-card fade-in">
+      <div class="screenshot-preview">➕</div>
+      <h4 data-key="ss2_title">Add Expense</h4>
+      <p data-key="ss2_desc">Quick entry form with category, amount, date, and description — with validation</p>
+    </div>
+    <div class="screenshot-card fade-in">
+      <div class="screenshot-preview">💰</div>
+      <h4 data-key="ss3_title">Monthly Budget</h4>
+      <p data-key="ss3_desc">Total budget with per-category limits and real-time status indicators</p>
+    </div>
+    <div class="screenshot-card fade-in">
+      <div class="screenshot-preview">📋</div>
+      <h4 data-key="ss4_title">Monthly Records</h4>
+      <p data-key="ss4_desc">Cards for each saved month with view details, restore, and delete options</p>
+    </div>
+    <div class="screenshot-card fade-in">
+      <div class="screenshot-preview">📊</div>
+      <h4 data-key="ss5_title">Reports</h4>
+      <p data-key="ss5_desc">Export professional PDF reports with category distribution charts</p>
+    </div>
+    <div class="screenshot-card fade-in">
+      <div class="screenshot-preview">⚙️</div>
+      <h4 data-key="ss6_title">Settings</h4>
+      <p data-key="ss6_desc">Change currency, language, login credentials, backup &amp; restore data</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Details ─── -->
+<section class="section" id="details">
+  <div class="section-header fade-in">
+    <div class="section-tag" data-key="det_tag">Comprehensive Details</div>
+    <h2 data-key="det_title">Why <span>My Expenses?</span></h2>
+    <p data-key="det_desc">A fully-featured desktop application that rivals modern expense tracking solutions</p>
+  </div>
+  <div class="features-detail">
+    <div class="detail-item fade-in">
+      <div class="detail-icon">🛡️</div>
+      <div class="detail-text">
+        <h4 data-key="d1_title">Privacy First</h4>
+        <p data-key="d1_desc">Your data stays on your device only. No servers, no internet, no tracking. Fully offline.</p>
+      </div>
+    </div>
+    <div class="detail-item fade-in">
+      <div class="detail-icon">⚡</div>
+      <div class="detail-text">
+        <h4 data-key="d2_title">Lightweight &amp; Fast</h4>
+        <p data-key="d2_desc">Small footprint, high performance, runs on any Windows PC. Portable from USB drive.</p>
+      </div>
+    </div>
+    <div class="detail-item fade-in">
+      <div class="detail-icon">🎨</div>
+      <div class="detail-text">
+        <h4 data-key="d3_title">Modern Design</h4>
+        <p data-key="d3_desc">Beautiful UI with comfortable colors, cards, icons, and subtle animations.</p>
+      </div>
+    </div>
+    <div class="detail-item fade-in">
+      <div class="detail-icon">🗂️</div>
+      <div class="detail-text">
+        <h4 data-key="d4_title">Smart Organization</h4>
+        <p data-key="d4_desc">13 preset categories, custom category support, advanced filtering, and sorting by date.</p>
+      </div>
+    </div>
+    <div class="detail-item fade-in">
+      <div class="detail-icon">📦</div>
+      <div class="detail-text">
+        <h4 data-key="d5_title">Open Source</h4>
+        <p data-key="d5_desc">Built with Python &amp; CustomTkinter. You can modify and extend it as needed.</p>
+      </div>
+    </div>
+    <div class="detail-item fade-in">
+      <div class="detail-icon">💱</div>
+      <div class="detail-text">
+        <h4 data-key="d6_title">11 Currencies</h4>
+        <p data-key="d6_desc">Supports AED, SAR, SYP, EGP, KWD, OMR, QAR, BHD, USD, EUR, GBP and more.</p>
+      </div>
+    </div>
+  </div>
+  <div class="specs fade-in">
+    <div class="spec-item">
+      <span class="spec-value">EXE</span>
+      <span class="spec-label" data-key="spec1">Standalone Executable</span>
+    </div>
+    <div class="spec-item">
+      <span class="spec-value">CustomTkinter</span>
+      <span class="spec-label" data-key="spec2">UI Framework</span>
+    </div>
+    <div class="spec-item">
+      <span class="spec-value">JSON</span>
+      <span class="spec-label" data-key="spec3">Data Storage</span>
+    </div>
+    <div class="spec-item">
+      <span class="spec-value">PDF</span>
+      <span class="spec-label" data-key="spec4">Report Export</span>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Download ─── -->
+<section id="download" style="padding: 100px 0;">
+  <div class="download fade-in">
+    <h2 data-key="dl_title">⬇️  Download Now</h2>
+    <p data-key="dl_desc">My Expenses is completely free. Download the zip, extract, and run instantly — no installation needed.<br><small style="opacity:0.6">Login: <b>admin</b> / <b>admin</b></small></p>
+    <a href="https://github.com/sasalalfa-ui/my-expenses/releases/download/v1.0/myexpenses_v2.0.zip" class="btn btn-primary" download="مصاريفي_v2.0.zip">📦  <span data-key="dl_btn">Download (EXE - 37 MB)</span></a>
+    <div class="download-info">
+      <div class="download-info-item" data-key="dl_i1">🪟 Windows Only</div>
+        <div class="download-info-item" data-key="dl_i2">⚡ No Installation Required</div>
+      <div class="download-info-item" data-key="dl_i3">📁 Portable (USB Ready)</div>
+      <div class="download-info-item" data-key="dl_i4">🔒 No Python Needed</div>
+      <div class="download-info-item">🔑 admin / admin</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Footer ─── -->
+<footer id="contact">
+  <h3 style="color: #fff; font-size: 24px; font-weight: 900; margin-bottom: 8px;">My Expenses</h3>
+  <p style="color: rgba(255,255,255,0.5); margin-bottom: 8px;">Monthly Expense Manager</p>
+  <p style="color: rgba(255,255,255,0.4); margin-bottom: 16px; font-size: 14px;" data-key="footer_ver">Version 2.0</p>
+  <a href="tel:+" class="phone" id="phone-link">📞  <span id="phone-number">+</span></a>
+  <p class="copyright" data-key="footer_copy">All Rights Reserved © 2026</p>
+</footer>
+
+<script>
+// ─── Translations ───
+const LANG = {
+  en: {
+    nav_features: "Features",
+    nav_screenshots: "Screenshots",
+    nav_details: "Details",
+    nav_download: "Download",
+    nav_contact: "Contact",
+    hero_badge: "Version 2.0",
+    hero_title1: "My Expenses",
+    hero_title2: "مصاريفي",
+    hero_desc: "A smart, modern desktop expense manager to track your spending,<br>manage budgets, archive monthly records, and export professional PDF reports.<br>Fully bilingual — Arabic &amp; English.",
+    hero_download: "⬇️  Download Now",
+    hero_explore: "🔍  Explore Features",
+    hero_stat1: "Expense Categories",
+    hero_stat2: "Supported Currencies",
+    hero_stat3: "Interface Languages",
+    features_tag: "Features",
+    features_title: "Everything You Need <span>to Manage Expenses</span>",
+    features_desc: "Simple interface, powerful tools, and professional reports — all in one app.",
+    f1_title: "Dashboard",
+    f1_desc: "Complete overview: total expenses, today's spending, monthly budget, remaining amount — all on one screen.",
+    f2_title: "Add Expense",
+    f2_desc: "Quickly add expenses with 13 preset categories. Enter amount, date, description, or create custom categories.",
+    f3_title: "Monthly Budget",
+    f3_desc: "Set a total budget and per-category limits. The app shows you in real-time whether you're within budget.",
+    f4_title: "Monthly Records",
+    f4_desc: "Archive each month with full snapshots. View history, restore a month back, or delete old records.",
+    f5_title: "PDF Export",
+    f5_desc: "Export professional PDF reports with budget summaries, category distribution, and all recorded expenses.",
+    f6_title: "Bilingual",
+    f6_desc: "Fully supports Arabic and English. Switch between languages with one click — the entire UI changes instantly.",
+    f7_title: "Secure & Private",
+    f7_desc: "All data stored locally on your machine — no internet, no cloud, no sharing. Passwords hashed with PBKDF2.",
+    f8_title: "Backup & Restore",
+    f8_desc: "Keep backups of your data and restore anytime. Lightweight and portable — runs from a USB drive.",
+    ss_tag: "App Screens",
+    ss_title: "Modern <span>&amp; Clean Design</span>",
+    ss_desc: "A clean user interface with comfortable colors and responsive layout",
+    ss1_title: "Dashboard",
+    ss1_desc: "Colorful stat cards, recent expenses list, and Save This Month button",
+    ss2_title: "Add Expense",
+    ss2_desc: "Quick entry form with category, amount, date, and description — with validation",
+    ss3_title: "Monthly Budget",
+    ss3_desc: "Total budget with per-category limits and real-time status indicators",
+    ss4_title: "Monthly Records",
+    ss4_desc: "Cards for each saved month with view details, restore, and delete options",
+    ss5_title: "Reports",
+    ss5_desc: "Export professional PDF reports with category distribution charts",
+    ss6_title: "Settings",
+    ss6_desc: "Change currency, language, login credentials, backup &amp; restore data",
+    det_tag: "Comprehensive Details",
+    det_title: "Why <span>My Expenses?</span>",
+    det_desc: "A fully-featured desktop application that rivals modern expense tracking solutions",
+    d1_title: "Privacy First",
+    d1_desc: "Your data stays on your device only. No servers, no internet, no tracking. Fully offline.",
+    d2_title: "Lightweight & Fast",
+    d2_desc: "Small footprint, high performance, runs on any Windows PC. Portable from USB drive.",
+    d3_title: "Modern Design",
+    d3_desc: "Beautiful UI with comfortable colors, cards, icons, and subtle animations.",
+    d4_title: "Smart Organization",
+    d4_desc: "13 preset categories, custom category support, advanced filtering, and sorting by date.",
+    d5_title: "Open Source",
+    d5_desc: "Built with Python & CustomTkinter. You can modify and extend it as needed.",
+    d6_title: "11 Currencies",
+    d6_desc: "Supports AED, SAR, SYP, EGP, KWD, OMR, QAR, BHD, USD, EUR, GBP and more.",
+    spec1: "Standalone Executable",
+    spec2: "UI Framework",
+    spec3: "Data Storage",
+    spec4: "Report Export",
+    dl_title: "⬇️  Download Now",
+    dl_desc: "My Expenses is completely free. Download the zip, extract, and run instantly — no installation needed.",
+    dl_btn: "Download (EXE - 37 MB)",
+    dl_i1: "🪟 Windows Only",
+    dl_i2: "⚡ No Installation Required",
+    dl_i3: "📁 Portable (USB Ready)",
+    dl_i4: "🔒 No Python Needed",
+    footer_ver: "Version 2.0",
+    footer_copy: "All Rights Reserved © 2026",
+    lang_btn: "🇸🇦 العربية"
+  },
+  ar: {
+    nav_features: "المميزات",
+    nav_screenshots: "واجهات البرنامج",
+    nav_details: "تفاصيل",
+    nav_download: "تحميل",
+    nav_contact: "اتصل بنا",
+    hero_badge: "الإصدار 2.0",
+    hero_title1: "مصاريفي",
+    hero_title2: "My Expenses",
+    hero_desc: "مدير مصاريف ذكي وحديث لتتبع مصاريفك،<br>تنظيم الميزانية، أرشفة السجلات الشهرية، وتصدير تقارير PDF.<br>ثنائي اللغة بالكامل — العربية والإنجليزية.",
+    hero_download: "⬇️  تحميل البرنامج",
+    hero_explore: "🔍  اكتشف المميزات",
+    hero_stat1: "تصنيف مصاريف",
+    hero_stat2: "عملة مدعومة",
+    hero_stat3: "لغات الواجهة",
+    features_tag: "المميزات",
+    features_title: "كل ما تحتاجه <span>لإدارة مصاريفك</span>",
+    features_desc: "واجهة سهلة، أدوات قوية، وتقارير احترافية — كل ذلك في تطبيق واحد",
+    f1_title: "لوحة التحكم",
+    f1_desc: "نظرة شاملة على مصاريفك: إجمالي المصاريف، مصاريف اليوم، ميزانية الشهر، والباقي من الميزانية — كلها في شاشة واحدة.",
+    f2_title: "إضافة مصاريف",
+    f2_desc: "أضف مصاريفك بسرعة مع ١٣ تصنيف جاهز. أدخل المبلغ والتاريخ والوصف، ويمكنك إضافة تصنيفات مخصصة أيضاً.",
+    f3_title: "الميزانية الشهرية",
+    f3_desc: "حدد ميزانية إجمالية وميزانيات فرعية لكل تصنيف. البرنامج يظهر لك باستمرار هل أنت ضمن الميزانية أم تجاوزتها.",
+    f4_title: "سجل شهري",
+    f4_desc: "احفظ سجل كل شهر بأرشفة كاملة. يمكنك استعراض الشهور السابقة، استرجاع أي شهر، أو حذف السجلات القديمة.",
+    f5_title: "تصدير PDF",
+    f5_desc: "صدر تقارير احترافية بصيغة PDF تشمل ملخص الميزانية، توزيع المصاريف حسب التصنيف، وجميع المصاريف المسجلة.",
+    f6_title: "ثنائي اللغة",
+    f6_desc: "البرنامج يدعم العربية والإنجليزية بشكل كامل. بدّل بين اللغتين بنقرة واحدة وكل الواجهة تتغير فوراً.",
+    f7_title: "آمن وخاص",
+    f7_desc: "جميع بياناتك مخزنة محلياً على جهازك — لا إنترنت، لا سحابة، لا مشاركة. كلمة مرور مشفرة بتقنية PBKDF2.",
+    f8_title: "نسخ احتياطي",
+    f8_desc: "احتفظ بنسخة احتياطية من بياناتك واستعدها في أي وقت. التطبيق خفيف ومحمول — يعمل من فلاش ميموري.",
+    ss_tag: "واجهات البرنامج",
+    ss_title: "تصميم <span>عصري وأنيق</span>",
+    ss_desc: "واجهة مستخدم نظيفة مع ألوان مريحة وتصميم متجاوب",
+    ss1_title: "لوحة التحكم الرئيسية",
+    ss1_desc: "بطاقات إحصائية ملونة، آخر المصروفات المسجلة، وزر حفظ السجل الشهري",
+    ss2_title: "إضافة مصروف جديد",
+    ss2_desc: "نموذج إدخال سريع مع تصنيف، مبلغ، تاريخ، ووصف — مع التحقق من صحة البيانات",
+    ss3_title: "الميزانية الشهرية",
+    ss3_desc: "ميزانية إجمالية مع ميزانيات فرعية لكل تصنيف وحالة كل تصنيف",
+    ss4_title: "سجل المصاريف الشهرية",
+    ss4_desc: "بطاقات لكل شهر محفوظ مع إمكانية استعراض التفاصيل، استرجاع، أو حذف",
+    ss5_title: "التقارير",
+    ss5_desc: "تصدير تقارير PDF احترافية تشمل جميع البيانات مع توزيع حسب التصنيف",
+    ss6_title: "الإعدادات",
+    ss6_desc: "تغيير العملة، اللغة، بيانات الدخول، نسخ احتياطي، واستعادة البيانات",
+    det_tag: "تفاصيل شاملة",
+    det_title: "لماذا <span>مصاريفي؟</span>",
+    det_desc: "تطبيق سطح مكتب متكامل بمزايا تنافس التطبيقات الحديثة",
+    d1_title: "الخصوصية أولاً",
+    d1_desc: "بياناتك تبقى على جهازك فقط. لا خوادم، لا إنترنت، لا تتبع. التطبيق يعمل بشكل كامل بدون اتصال.",
+    d2_title: "خفيف وسريع",
+    d2_desc: "حجم صغير، أداء عالي، يعمل على أي جهاز ويندوز. يمكن تشغيله من فلاش ميموري مباشرة.",
+    d3_title: "تصميم عصري",
+    d3_desc: "واجهة مستخدم جميلة مع ألوان مريحة، بطاقات، أيقونات، وتأثيرات حركية. تجربة مستخدم استثنائية.",
+    d4_title: "تنظيم ذكي",
+    d4_desc: "١٣ تصنيف مصاريف أساسي، إمكانية إضافة تصنيفات مخصصة، فلترة متقدمة، وفرز حسب التاريخ.",
+    d5_title: "مصدر مفتوح",
+    d5_desc: "بني بلغة Python ومكتبة CustomTkinter. يمكنك تعديله وتطويره حسب احتياجاتك.",
+    d6_title: "دعم ١١ عملة",
+    d6_desc: "يدعم الدرهم الإماراتي، الريال السعودي، الجنيه السوري، الجنيه المصري، الدينار الكويتي، وغيرها.",
+    spec1: "ملف تشغيلي مباشر",
+    spec2: "إطار الواجهة",
+    spec3: "تخزين البيانات",
+    spec4: "تصدير التقارير",
+    dl_title: "⬇️  حمل البرنامج الآن",
+    dl_desc: "برنامج مصاريفي متوفر مجاناً. حمل الملف المضغوط، فك الضغط، وشغل البرنامج مباشرة.",
+    dl_btn: "تحميل (EXE - 37 MB)",
+    dl_i1: "🪟 Windows فقط",
+    dl_i2: "⚡ يشغل مباشرة - بدون تثبيت",
+    dl_i3: "📁 محمول - يعمل من فلاش ميموري",
+    dl_i4: "🔒 مشفر - لا يحتاج Python",
+    footer_ver: "الإصدار 2.0",
+    footer_copy: "جميع الحقوق محفوظة © 2026",
+    lang_btn: "🇬🇧 English"
+  }
+};
+
+let currentLang = 'en';
+
+function toggleLang() {
+  currentLang = currentLang === 'en' ? 'ar' : 'en';
+  applyLang(currentLang);
+}
+
+function applyLang(lang) {
+  const t = LANG[lang];
+
+  // Update all data-key elements
+  document.querySelectorAll('[data-key]').forEach(el => {
+    const key = el.getAttribute('data-key');
+    if (t[key]) {
+      el.innerHTML = t[key].includes('<') ? t[key] : t[key];
+    }
+  });
+
+  // Update lang toggle button text
+  document.querySelector('.lang-toggle').textContent = t.lang_btn;
+
+  // Update html direction
+  document.documentElement.lang = lang === 'ar' ? 'ar' : 'en';
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.body.className = lang === 'ar' ? 'rtl' : '';
+
+  // Update logo order
+  const logo = document.querySelector('.logo');
+  if (lang === 'ar') {
+    logo.innerHTML = 'مصاريفي <span>| My Expenses</span>';
+  } else {
+    logo.innerHTML = 'My Expenses <span>| مصاريفي</span>';
+  }
+
+  // Save preference
+  localStorage.setItem('lang', lang);
+}
+
+// ─── Menu Toggle ───
+function toggleMenu() {
+  document.querySelector('.nav-links').classList.toggle('open');
+}
+function closeMenu() {
+  document.querySelector('.nav-links').classList.remove('open');
+}
+
+// ─── Scroll Animation ───
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// ─── Nav Active Link ───
+const sections = document.querySelectorAll('section[id], .screenshots-section');
+const navLinks = document.querySelectorAll('.nav-links a:not(.lang-toggle)');
+
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(section => {
+    const top = section.offsetTop - 120;
+    if (window.scrollY >= top) {
+      current = section.getAttribute('id');
+    }
+  });
+  navLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + current) {
+      link.classList.add('active');
+    }
+  });
+});
+
+// ─── Phone Number Prompt ───
+let phoneShown = localStorage.getItem('phoneSet');
+document.getElementById('phone-link').addEventListener('click', function(e) {
+  e.preventDefault();
+  if (!phoneShown) {
+    const phone = prompt('Enter your phone number to display it on the site:');
+    if (phone && phone.trim()) {
+      document.getElementById('phone-number').textContent = phone.trim();
+      this.href = 'tel:' + phone.trim();
+      phoneShown = true;
+      localStorage.setItem('phoneSet', 'true');
+      localStorage.setItem('phone', phone.trim());
+    }
+  }
+});
+
+// ─── Restore phone from localStorage ───
+(function() {
+  const savedPhone = localStorage.getItem('phone');
+  if (savedPhone) {
+    document.getElementById('phone-number').textContent = savedPhone;
+    document.getElementById('phone-link').href = 'tel:' + savedPhone;
+    phoneShown = true;
+  }
+
+  // Restore language
+  const savedLang = localStorage.getItem('lang');
+  if (savedLang && LANG[savedLang]) {
+    currentLang = savedLang;
+    applyLang(currentLang);
+  }
+})();
+</script>
+</body>
+</html>
